@@ -1,0 +1,20 @@
+:root {
+  color-scheme: dark;
+  --bg: transparent;
+  --fg: #d8dee9;
+  --heading: #eceff4;
+  --muted: #8d96a7;
+  --rule: rgba(236, 239, 244, 0.10);
+  --accent: #88c0d0;
+  --link: #8fbcbb;
+  --code-bg: rgba(59, 66, 82, 0.5);
+  --code-border: rgba(236, 239, 244, 0.07);
+  --code-lang-bg: rgba(46, 52, 64, 0.8);
+  --inline-code-bg: rgba(136, 192, 208, 0.12);
+  --inline-code-fg: #ebcb8b;
+  --inline-code-border: rgba(136, 192, 208, 0.16);
+  --quote-bg: rgba(136, 192, 208, 0.07);
+  --table-head-bg: rgba(59, 66, 82, 0.6);
+  --table-row-alt: rgba(59, 66, 82, 0.3);
+}
+html, body { background: var(--bg); color: var(--fg); }

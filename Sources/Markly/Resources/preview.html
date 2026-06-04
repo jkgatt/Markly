@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markly Preview</title>
+<link rel="stylesheet" href="lib/katex.min.css">
+<link id="hljs-theme" rel="stylesheet" href="lib/highlight-github-light.css">
+<link id="markly-theme" rel="stylesheet" href="themes/light.css">
+<style>
+  :root {
+    --content-max: 720px;
+    --content-pad-x: 56px;
+    --content-pad-top: 48px;
+    --content-pad-bottom: 160px;
+    --serif: "New York", "Iowan Old Style", "Georgia", "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", sans-serif;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--fg);
+    font-family: var(--sans);
+    font-size: 15.5px;
+    line-height: 1.72;
+    font-feature-settings: "kern", "liga", "ss01";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body { padding-bottom: env(safe-area-inset-bottom); }
+  #content {
+    padding: var(--content-pad-top) var(--content-pad-x) var(--content-pad-bottom);
+    max-width: calc(var(--content-max) + var(--content-pad-x) * 2);
+    margin: 0 auto;
+    word-wrap: break-word;
+  }
+  #content > *:first-child { margin-top: 0; }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--sans);
+    font-weight: 700;
+    letter-spacing: -0.018em;
+    line-height: 1.18;
+    margin: 1.9em 0 0.55em;
+    scroll-margin-top: 36px;
+    color: var(--heading);
+  }
+  h1 {
+    font-size: 2.1em;
+    margin-top: 0.4em;
+    letter-spacing: -0.024em;
+  }
+  h2 {
+    font-size: 1.55em;
+    padding-bottom: 0.28em;
+    border-bottom: 1px solid var(--rule);
+  }
+  h3 { font-size: 1.22em; }
+  h4 { font-size: 1.05em; color: var(--muted); text-transform: none; }
+  h5, h6 { font-size: 0.95em; color: var(--muted); }
+
+  p { margin: 0.7em 0; }
+  strong { font-weight: 650; color: var(--heading); }
+  em { font-style: italic; }
+  del { color: var(--muted); }
+
+  a {
+    color: var(--link);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--link) 30%, transparent);
+    transition: border-color 120ms ease;
+  }
+  a:hover { border-bottom-color: var(--link); }
+
+  blockquote {
+    margin: 1.2em 0;
+    padding: 0.6em 1.1em;
+    border-left: 3px solid var(--accent);
+    background: var(--quote-bg);
+    border-radius: 0 8px 8px 0;
+    color: var(--muted);
+  }
+  blockquote > *:first-child { margin-top: 0; }
+  blockquote > *:last-child { margin-bottom: 0; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.86em;
+    background: var(--inline-code-bg);
+    color: var(--inline-code-fg);
+    padding: 0.15em 0.42em;
+    border-radius: 5px;
+    border: 1px solid var(--inline-code-border);
+  }
+
+  pre {
+    background: var(--code-bg);
+    padding: 16px 18px;
+    border-radius: 10px;
+    overflow-x: auto;
+    line-height: 1.55;
+    margin: 0;
+    border: 1px solid var(--code-border);
+  }
+  pre code {
+    background: transparent;
+    color: inherit;
+    border: none;
+    padding: 0;
+    font-size: 0.86em;
+  }
+  .markly-code {
+    position: relative;
+    margin: 1.15em 0;
+  }
+  .markly-code-lang {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    font-family: var(--mono);
+    font-size: 0.7em;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    background: var(--code-lang-bg);
+    padding: 2px 8px;
+    border-radius: 5px;
+    pointer-events: none;
+  }
+
+  table {
+    border-collapse: collapse;
+    margin: 1.2em 0;
+    font-size: 0.94em;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 8px;
+    border: 1px solid var(--rule);
+  }
+  th, td {
+    border-bottom: 1px solid var(--rule);
+    padding: 8px 14px;
+    text-align: left;
+  }
+  tr:last-child td { border-bottom: none; }
+  th {
+    background: var(--table-head-bg);
+    font-weight: 600;
+    color: var(--heading);
+  }
+  tr:nth-child(even) td { background: var(--table-row-alt); }
+
+  hr {
+    border: none;
+    height: 1px;
+    background: var(--rule);
+    margin: 2.4em 0;
+  }
+
+  ul, ol { padding-left: 1.55em; }
+  ul li, ol li { margin: 0.18em 0; }
+  ul li::marker { color: var(--muted); }
+  ol li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
+  li > p { margin: 0.2em 0; }
+
+  img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid var(--rule);
+  }
+
+  .task-list-item { list-style: none; margin-left: -1.4em; }
+  .task-list-item input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--muted);
+    border-radius: 3.5px;
+    margin-right: 8px;
+    vertical-align: -2px;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+  }
+  .task-list-item input[type="checkbox"]:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .task-list-item input[type="checkbox"]:checked::after {
+    content: "";
+    position: absolute;
+    left: 3px; top: 0px;
+    width: 4px; height: 8px;
+    border: solid #fff;
+    border-width: 0 1.6px 1.6px 0;
+    transform: rotate(45deg);
+  }
+
+  .mermaid {
+    text-align: center;
+    margin: 1.3em 0;
+    padding: 16px;
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 10px;
+  }
+  .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin: 1em 0;
+  }
+  .katex { font-size: 1.04em; }
+
+  .markly-err {
+    color: #b00020;
+    background: rgba(176, 0, 32, 0.08);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 0.78em;
+  }
+
+  ::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--muted) 30%, transparent);
+    border-radius: 5px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--muted) 55%, transparent);
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-track { background: transparent; }
+</style>
+</head>
+<body>
+<div id="content"></div>
+<script src="lib/markdown-it.min.js"></script>
+<script src="lib/markdown-it-task-lists.min.js"></script>
+<script src="lib/highlight.min.js"></script>
+<script src="lib/katex.min.js"></script>
+<script src="lib/katex-auto-render.min.js"></script>
+<script src="lib/mermaid.min.js"></script>
+<script src="preview.js"></script>
+</body>
+</html>
