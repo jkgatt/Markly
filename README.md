@@ -124,10 +124,10 @@ markdown-app/
 ├── Info.plist
 ├── build.sh
 └── Sources/Markly/
-    ├── MarklyApp.swift              # @main, menus, scenes
-    ├── AppDelegate.swift            # NSApplicationDelegate, file open
-    ├── ContentView.swift            # HSplitView + toolbar
-    ├── Document/DocumentStore.swift # text, file URL, debounce, open/save
+    ├── MarklyApp.swift              # @main, menus, export/find commands, scenes
+    ├── ContentView.swift            # HSplitView + toolbar + status bar + drop
+    ├── Document/DocumentStore.swift # text, debounce, stats, recovery wiring
+    ├── Document/RecoveryManager.swift # crash-recovery snapshots
     ├── Editor/
     │   ├── EditorView.swift         # NSTextView wrapper
     │   └── SyntaxHighlighter.swift  # regex-based MD coloring
